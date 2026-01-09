@@ -86,5 +86,11 @@ docker compose up --build
 ### 4. The chatbot is ready!
 In your browser open http://localhost:8000
 
+### Examples
+Below you can see two example of built chatbot.
+
+![Alt text](data/imgs/1.jpg)
+![Alt text](data/imgs/2.jpg)
+
 Now you can get all informations about Docker. 
 
