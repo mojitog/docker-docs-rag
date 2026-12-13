@@ -2,7 +2,7 @@
 
 This project is a **Retrieval-Augmented Generation (RAG)** assistant built on top of the official Docker documentation.
 
-The goal was to **learn how to build a practical RAG system end-to-end**, not just call an LLM API.
+The goal was to **learn how to build a practical end-to-end RAG system**, not just call an LLM API.
 It focuses on:
 - correct retrieval
 - reducing hallucinations
@@ -25,13 +25,12 @@ If not, it explicitly refuses.
 - Refuses unrelated or unsupported questions
 
 
-This project also plays as an important practice for following tech stacks:
-User (Web UI / API)
-FastAPI
-Retrieval Logic
-Qdrant (Vector DB)
-Chunking (LangChain)
-LLM
+This project also plays as an important practice for following tech stacks and frameworks:
+- FastAPI
+- LLM (Ollama)
+- Vector Database (Qdrant)
+- LangChain 
+- Regex
 
 ## Hallucination mitigation (important part)
 It uses multiple safeguards:
@@ -45,52 +44,76 @@ If any of these fail, the system replies:
 
 ## Project Structure
 
-rag_docs_assistance/
+```text
+rag_docker_docs/
 ├── src/
-│ ├── api.py # FastAPI backend
-│ ├── chat.py # CLI chat version
-│ ├── retrive.py # Vector retrieval logic (Qdrant)
-│ ├── chunk.py # Document chunking
-│ ├── ingest.py # Docs ingestion
-│ └── static/
-│ └── index.html # Simple web UI
+│   ├── api.py           # FastAPI backend
+│   ├── chat.py          # CLI chat version
+│   ├── retrive.py       # Vector retrieval logic (Qdrant)
+│   ├── chunk.py         # Document chunking
+│   ├── ingest.py        # Document ingestion
+│   ├── index.py         # Document embedding
+│   ├── reser_qdrant.py  
+│   └── static/
+│       └── index.html   # Simple web UI
 ├── data/
-│ ├── raw/ # Ingested docs
-│ └── processed/ # Chunked docs
-├── requirements.txt
-└── README.md
+│   ├── raw/             # Ingested documents
+│   └── processed/       # Chunked documents
+│   └── imgs/            # README images
+├── docker-compose.yml   # Multi-container configuration and orchestration
+├── Dockerfile           # Docker image build instructions
+├── requirements.txt     # Project dependencies
+└── README.md            # Project documentation
+
+```
 
 ## How to run locally
 
+## Installation and Setup
+
 ### 1. Start Qdrant
+
+Run the Qdrant vector database using Docker with persistent storage.
+
+```bash
 docker run -p 6333:6333 -v qdrant_data:/qdrant/storage qdrant/qdrant
+```
 
-### 2. Install dependencies
-First create a python virtual environment (for windows users)
+Qdrant will be available at `http://localhost:6333`.
+
+### 2. Install Dependencies
+
+Open a new terminal and create a Python virtual environment:
+
+```bash
 python -m venv venv
+```
 
-And then activate the python environment by:
-./venv/Script/activate
+Activate the virtual environment (Windows PowerShell):
 
-Then Install requirements
-pip install requirements.txt
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
-### 3. Ingest and index docs
-python src/ingest.py
-python src/chunk.py
-python src/index.py
+Install the required Python packages:
 
-### 4. Build and start the docker container
+```bash
+pip install -r requirements.txt
+```
+
+## 2. How to run using docker
 docker compose up --build
 
-### 4. The chatbot is ready!
+### The chatbot is ready!
 In your browser open http://localhost:8000
 
 ### Examples
-Below you can see two example of built chatbot.
+Below you can see two examples of (relevant and irrelevant) asked from the chatbot.
 
+#### Relevant Question 
 ![Alt text](data/imgs/1.jpg)
+
+#### Irrelevant Question
 ![Alt text](data/imgs/2.jpg)
 
 Now you can get all informations about Docker. 
-
