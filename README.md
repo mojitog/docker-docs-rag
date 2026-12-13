@@ -86,13 +86,21 @@ Qdrant will be available at `http://localhost:6333`.
 Open a new terminal and create a Python virtual environment:
 
 ```bash
+# Windows
 python -m venv venv
+
+# Linux / macOS
+python3 -m venv venv
 ```
 
-Activate the virtual environment (Windows PowerShell):
+Activate the virtual environment:
 
-```powershell
+```bash
+# Windows (PowerShell)
 .\venv\Scripts\Activate.ps1
+
+# Linux / macOS
+source venv/bin/activate
 ```
 
 Install the required Python packages:
@@ -101,11 +109,93 @@ Install the required Python packages:
 pip install -r requirements.txt
 ```
 
-## 2. How to run using docker
-docker compose up --build
+### 3. Run the Application
 
-### The chatbot is ready!
-In your browser open http://localhost:8000
+Start the FastAPI backend from the project's root directory:
+
+```bash
+uvicorn src.api:app --reload
+```
+
+Open the application in your browser:
+
+- Web UI: http://localhost:8000
+- API Documentation: http://localhost:8000/docs
+
+### 4. Run with Docker Compose (Alternative)
+
+To build and start the application and its services using Docker Compose:
+
+```bash
+docker compose up --build -d
+```
+
+To stop the services:
+
+```bash
+docker compose down
+```
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/health` | Checks whether the API is running. |
+| POST | `/chat` | Submits a question to the RAG system and returns a generated response. |
+
+### Health Check
+
+```bash
+curl http://localhost:8000/health
+```
+
+### Chat Request
+
+Example request body:
+
+```json
+{
+    "question": "How do Docker volumes work?"
+}
+```
+
+### Example Chat Response
+
+```json
+{
+    "answer": "Docker volumes provide persistent storage for containers. (SOURCE: volumes.md)",
+    "sources": [
+        {
+            "score": 0.89,
+            "path": "volumes.md",
+            "chunk_id": 12,
+            "preview": "Volumes are a mechanism for persisting data..."
+        }
+    ],
+    "top_score": 0.89,
+    "overlap": 3
+}
+```
+
+### Response Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `answer` | string | LLM-generated answer or fallback message. |
+| `sources` | array | Retrieved document chunks passing the similarity threshold, including metadata and text previews. |
+| `top_score` | float | Similarity score of the first retrieved chunk. |
+| `overlap` | integer | Number of unique keywords shared between the question and retrieved documents, excluding stopwords and tokens shorter than three characters. |
+
+### Relevance Filtering and Guardrails
+
+To improve response reliability and reduce hallucinations, the application implements:
+
+- Docker-specific keyword filtering.
+- Minimum retrieval similarity score of 0.60.
+- Minimum keyword overlap of 2.
+- Context size limitation of 4,000 characters for source blocks.
+- Context-grounded prompt instructions.
+- Source citation instructions.
+- Fallback responses for insufficient or irrelevant information.
 
 ### Examples
 Below you can see two examples of (relevant and irrelevant) asked from the chatbot.
